@@ -219,12 +219,15 @@ document.addEventListener("focusin", event => {
   if (el) composer.el = el;
 }, true);
 
-document.addEventListener("selectionchange", () => {
+// Guarda onde está o cursor no campo de texto, para inserir ali depois.
+function rememberCaret() {
   const el = composer.el;
   if (!el || !el.isContentEditable) return;
   const sel = getSelection();
   if (sel.rangeCount && el.contains(sel.anchorNode)) composer.range = sel.getRangeAt(0).cloneRange();
-});
+}
+
+document.addEventListener("selectionchange", rememberCaret);
 
 // Insere o texto onde está o cursor, sem apagar o que o atendente já escreveu.
 // replaceBefore apaga os N caracteres antes do cursor (usado para tirar o "/atalho").
@@ -1027,6 +1030,7 @@ function bindList(list) {
 /* ------------------------------------------------------------------ usar uma resposta */
 function useMessage(message, { mode = "insert", replaceBefore = 0 } = {}) {
   if (!message) return;
+  rememberCaret(); // antes de abrir a conferência, que tira o cursor do campo
   const vars = messageVars(message.content);
   if (vars.length) {
     // Tem {{variáveis}}: mostra para conferir antes, porque a detecção na tela pode errar.
