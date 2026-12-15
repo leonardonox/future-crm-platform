@@ -34,7 +34,7 @@ from app.schemas.dto import (
 router = APIRouter(prefix="/api")
 VALID_SCOPES = {"user", "company"}
 VALID_ROLES = {"agent", "admin"}
-VALID_CHANNELS = {"crm", "gmail"}
+VALID_CHANNELS = {"crm", "gmail", "whatsapp"}
 
 
 def validate_channel(channel: str) -> str:
