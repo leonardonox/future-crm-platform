@@ -144,6 +144,19 @@ def resolve_magazine_id(item: MessageIn, db: Session, current: int | None = None
     return found.id if found else current
 
 
+VALID_SEND_MODES = {"split", "together"}
+
+
+def resolve_send_mode(item: MessageIn, current: str | None = None) -> str | None:
+    if "send_mode" not in item.model_fields_set:
+        return current
+    if item.send_mode is None:
+        return None
+    if item.send_mode not in VALID_SEND_MODES:
+        raise HTTPException(status_code=422, detail="Modo de envio inválido")
+    return item.send_mode
+
+
 def serialize_messages(rows: list[QuickMessage], user: User, db: Session) -> list[MessageOut]:
     category_ids = {row.category_id for row in rows}
     categories = {row.id: row for row in db.query(Category).filter(Category.id.in_(category_ids)).all()} if category_ids else {}
@@ -407,6 +420,7 @@ def create_message(payload: MessageIn, channel: str = "crm", user: User = Depend
         content=payload.content,
         category_id=payload.category_id,
         magazine_id=resolve_magazine_id(payload, db),
+        send_mode=resolve_send_mode(payload),
         scope=payload.scope,
         owner_user_id=None if payload.scope == "company" else user.id,
         channel=channel,
@@ -429,6 +443,7 @@ def create_messages_bulk(payload: MessageBulkIn, channel: str = "crm", user: Use
             content=item.content,
             category_id=item.category_id,
             magazine_id=resolve_magazine_id(item, db),
+            send_mode=resolve_send_mode(item),
             scope=item.scope,
             owner_user_id=None if item.scope == "company" else user.id,
             channel=channel,
@@ -454,6 +469,7 @@ def update_message(message_id: int, payload: MessageIn, channel: str = "crm", us
     message.content = payload.content
     message.category_id = payload.category_id
     message.magazine_id = resolve_magazine_id(payload, db, current=message.magazine_id)
+    message.send_mode = resolve_send_mode(payload, current=message.send_mode)
     message.scope = payload.scope
     message.owner_user_id = None if payload.scope == "company" else (message.owner_user_id if is_admin(user) and message.owner_user_id else user.id)
     db.commit()

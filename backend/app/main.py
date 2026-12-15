@@ -50,6 +50,10 @@ def startup():
 def ensure_message_magazine_column():
     """create_all não adiciona colunas em tabelas que já existem: adiciona magazine_id se faltar."""
     columns = {column["name"] for column in inspect(engine).get_columns(QuickMessage.__tablename__)}
+    if "send_mode" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE {QuickMessage.__tablename__} ADD COLUMN send_mode VARCHAR(20)"))
+        print("Added send_mode column to quick messages")
     if "magazine_id" in columns:
         return
     with engine.begin() as conn:

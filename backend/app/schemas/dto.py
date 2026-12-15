@@ -83,6 +83,7 @@ class MessageIn(BaseModel):
     category_id: int
     scope: str = "user"
     magazine_id: int | None = None
+    send_mode: str | None = None  # WhatsApp: "split" (um parágrafo por mensagem) ou "together"
 
 
 class MessageBulkIn(BaseModel):

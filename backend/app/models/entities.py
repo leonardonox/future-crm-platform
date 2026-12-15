@@ -44,6 +44,7 @@ class QuickMessage(Base):
     category_id: Mapped[int] = mapped_column(Integer, nullable=False)
     # Revista da mensagem: quando preenchida, todos que selecionarem a revista veem a mensagem.
     magazine_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
+    send_mode: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)  # WhatsApp: split/together
     owner_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     channel: Mapped[str] = mapped_column(String(20), default="crm", nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
