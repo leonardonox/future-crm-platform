@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import inspect, text
 from app.api.routes import router
-from app.auth.security import hash_password
+from app.auth.security import hash_password, verify_password
 from app.core.config import settings
 from app.database.session import Base, SessionLocal, engine
 from app.models.entities import Category, Magazine, QuickMessage, User
@@ -34,8 +34,10 @@ def startup():
     try:
         Base.metadata.create_all(bind=engine)
         ensure_runtime_schema()
+        ensure_message_magazine_column()
         ensure_bootstrap_admin()
         seed_magazines_from_existing_messages()
+        link_messages_to_magazines()
         db_startup_error = None
     except SQLAlchemyError as exc:
         db_startup_error = str(exc)
@@ -45,33 +47,101 @@ def startup():
         print(f"Application startup failed: {db_startup_error}")
 
 
-def ensure_bootstrap_admin():
-    password = settings.bootstrap_admin_password or settings.setup_token
-    if not password:
+def ensure_message_magazine_column():
+    """create_all não adiciona colunas em tabelas que já existem: adiciona magazine_id se faltar."""
+    columns = {column["name"] for column in inspect(engine).get_columns(QuickMessage.__tablename__)}
+    if "magazine_id" in columns:
         return
+    with engine.begin() as conn:
+        conn.execute(text(f"ALTER TABLE {QuickMessage.__tablename__} ADD COLUMN magazine_id INTEGER"))
+        conn.execute(text(
+            f"CREATE INDEX IF NOT EXISTS ix_{QuickMessage.__tablename__}_magazine_id "
+            f"ON {QuickMessage.__tablename__} (magazine_id)"
+        ))
+    print("Added magazine_id column to quick messages")
 
+
+def link_messages_to_magazines():
+    """Liga à revista as mensagens que ainda não têm revista, pelo prefixo do título ("Revista - título")."""
     db = SessionLocal()
     try:
-        admin = db.query(User).filter(User.email == settings.bootstrap_admin_email).first()
-        if admin:
-            admin.name = settings.bootstrap_admin_name
-            admin.password_hash = hash_password(password)
-            admin.role = "admin"
-            admin.is_active = True
-        else:
-            admin = User(
-                name=settings.bootstrap_admin_name,
-                email=settings.bootstrap_admin_email,
-                password_hash=hash_password(password),
-                role="admin",
-                is_active=True,
-            )
-            db.add(admin)
+        magazines = {row.key: row.id for row in db.query(Magazine).filter(Magazine.is_active.is_(True)).all()}
+        if not magazines:
+            return
+        rows = db.query(QuickMessage).filter(QuickMessage.magazine_id.is_(None), QuickMessage.is_active.is_(True)).all()
+        linked = 0
+        for row in rows:
+            prefix = extract_magazine_prefix(row.title)
+            magazine_id = magazines.get(normalize_key(prefix)) if prefix else None
+            if magazine_id:
+                row.magazine_id = magazine_id
+                linked += 1
+        if linked:
+            db.commit()
+            print(f"Linked {linked} messages to their magazines")
+    finally:
+        db.close()
 
+
+LEGACY_DEFAULT_PASSWORD = "123456"
+
+
+def ensure_bootstrap_admin():
+    """Garante a categoria padrão e um admin inicial, sem nunca deixar a senha padrão antiga ativa.
+
+    - Se ainda não existe nenhum admin, cria o admin inicial com BOOTSTRAP_ADMIN_PASSWORD (ou SETUP_TOKEN).
+    - Se BOOTSTRAP_ADMIN_PASSWORD estiver definida, ela vale como senha do admin inicial (recuperação de acesso).
+    - A conta inicial que ainda usa a senha antiga "123456" é desativada quando existe outro admin ativo.
+    """
+    db = SessionLocal()
+    try:
         if not db.query(Category).filter(Category.scope == "company").first():
             db.add(Category(name="Geral", icon="chat", scope="company"))
+
+        explicit_password = settings.bootstrap_admin_password
+        admin = db.query(User).filter(User.email == settings.bootstrap_admin_email).first()
+        has_admin = db.query(User).filter(User.role == "admin", User.is_active.is_(True)).first() is not None
+
+        if explicit_password:
+            if admin:
+                admin.password_hash = hash_password(explicit_password)
+                admin.role = "admin"
+                admin.is_active = True
+            else:
+                db.add(User(
+                    name=settings.bootstrap_admin_name,
+                    email=settings.bootstrap_admin_email,
+                    password_hash=hash_password(explicit_password),
+                    role="admin",
+                    is_active=True,
+                ))
+            print(f"Bootstrap admin password set from BOOTSTRAP_ADMIN_PASSWORD: {settings.bootstrap_admin_email}")
+        elif not has_admin and settings.setup_token and not admin:
+            db.add(User(
+                name=settings.bootstrap_admin_name,
+                email=settings.bootstrap_admin_email,
+                password_hash=hash_password(settings.setup_token),
+                role="admin",
+                is_active=True,
+            ))
+            print(f"Bootstrap admin created with SETUP_TOKEN: {settings.bootstrap_admin_email}")
+
+        if (
+            admin
+            and admin.is_active
+            and explicit_password != LEGACY_DEFAULT_PASSWORD
+            and verify_password(LEGACY_DEFAULT_PASSWORD, admin.password_hash)
+        ):
+            other_admin = db.query(User).filter(
+                User.role == "admin", User.is_active.is_(True), User.id != admin.id
+            ).first()
+            if other_admin:
+                admin.is_active = False
+                print(f"Deactivated {admin.email}: it still used the old default password")
+            else:
+                print(f"WARNING: {admin.email} still uses the old default password and is the only admin")
+
         db.commit()
-        print(f"Bootstrap admin created: {settings.bootstrap_admin_email}")
     finally:
         db.close()
 

@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -6,6 +9,7 @@ from app.auth.deps import get_current_user
 from app.auth.security import create_access_token, hash_password, verify_password
 from app.core.config import settings
 from app.database.session import get_db
+from app.export.docx_export import build_magazine_docx
 from app.models.entities import Category, Favorite, Magazine, MessagePreference, QuickMessage, UsageLog, User
 from app.schemas.dto import (
     CategoryIn,
@@ -79,7 +83,7 @@ def get_visible_message(message_id: int, channel: str, user: User, db: Session) 
         raise HTTPException(status_code=404, detail="Mensagem não encontrada")
     if is_admin(user):
         return message
-    if message.scope != "company" and message.owner_user_id != user.id:
+    if message.scope != "company" and message.magazine_id is None and message.owner_user_id != user.id:
         raise HTTPException(status_code=404, detail="Mensagem não encontrada")
     return message
 
@@ -117,49 +121,67 @@ def normalize_key(value: str) -> str:
     return normalized.strip("-")
 
 
-def bootstrap_admin_password() -> str | None:
-    return settings.bootstrap_admin_password or settings.setup_token
-
-
-def upsert_bootstrap_admin(db: Session) -> User | None:
-    password = bootstrap_admin_password()
-    if not password:
+def magazine_from_title(title: str | None, db: Session) -> Magazine | None:
+    """Acha a revista pelo prefixo do título ("Revista - título"), para versões antigas da extensão."""
+    value = str(title or "").strip()
+    if " - " not in value:
         return None
+    key = normalize_key(value.split(" - ", 1)[0])
+    if not key:
+        return None
+    return db.query(Magazine).filter(Magazine.key == key, Magazine.is_active.is_(True)).first()
 
-    user = db.query(User).filter(User.email == settings.bootstrap_admin_email).first()
-    if user:
-        user.name = settings.bootstrap_admin_name
-        user.password_hash = hash_password(password)
-        user.role = "admin"
-        user.is_active = True
-    else:
-        user = User(
-            name=settings.bootstrap_admin_name,
-            email=settings.bootstrap_admin_email,
-            password_hash=hash_password(password),
-            role="admin",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
 
-    if not db.query(Category).filter(Category.scope == "company").first():
-        db.add(Category(name="Geral", icon="chat", scope="company"))
+def resolve_magazine_id(item: MessageIn, db: Session, current: int | None = None) -> int | None:
+    if "magazine_id" in item.model_fields_set:
+        if item.magazine_id is None:
+            return None
+        magazine = db.get(Magazine, item.magazine_id)
+        if not magazine or not magazine.is_active:
+            raise HTTPException(status_code=422, detail="Revista nao encontrada")
+        return magazine.id
+    found = magazine_from_title(item.title, db)
+    return found.id if found else current
 
-    db.commit()
-    db.refresh(user)
-    return user
+
+def serialize_messages(rows: list[QuickMessage], user: User, db: Session) -> list[MessageOut]:
+    category_ids = {row.category_id for row in rows}
+    categories = {row.id: row for row in db.query(Category).filter(Category.id.in_(category_ids)).all()} if category_ids else {}
+    magazine_ids = {row.magazine_id for row in rows if row.magazine_id}
+    magazines = {row.id: row for row in db.query(Magazine).filter(Magazine.id.in_(magazine_ids)).all()} if magazine_ids else {}
+    favorite_ids = {fav.message_id for fav in db.query(Favorite).filter(Favorite.user_id == user.id).all()}
+    preferences = {
+        pref.message_id: pref
+        for pref in db.query(MessagePreference).filter(MessagePreference.user_id == user.id).all()
+    }
+    owner_ids = {row.owner_user_id for row in rows if row.owner_user_id}
+    owners = {row.id: row.name for row in db.query(User).filter(User.id.in_(owner_ids)).all()} if owner_ids else {}
+    usage = {
+        message_id: (count, last_used)
+        for message_id, count, last_used in db.query(
+            UsageLog.message_id, func.count(UsageLog.id), func.max(UsageLog.created_at)
+        ).filter(UsageLog.user_id == user.id).group_by(UsageLog.message_id).all()
+    }
+    output = []
+    for row in rows:
+        preference = preferences.get(row.id)
+        output.append(MessageOut.model_validate(row, from_attributes=True).model_copy(update={
+            "category": categories.get(row.category_id),
+            "magazine": magazines.get(row.magazine_id) if row.magazine_id else None,
+            "is_favorite": row.id in favorite_ids,
+            "is_pinned": preference.is_pinned if preference else False,
+            "sort_order": preference.sort_order if preference else 0,
+            "can_edit": can_manage_message(row, user),
+            "owner_name": owners.get(row.owner_user_id) if row.owner_user_id else None,
+            "my_use_count": usage.get(row.id, (0, None))[0],
+            "my_last_used_at": usage.get(row.id, (0, None))[1],
+        }))
+    return output
 
 
 @router.post("/auth/login", response_model=TokenOut)
 def login(payload: LoginIn, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email).first()
-    if (
-        payload.email == settings.bootstrap_admin_email
-        and payload.password == bootstrap_admin_password()
-        and (not user or not user.is_active or not verify_password(payload.password, user.password_hash))
-    ):
-        user = upsert_bootstrap_admin(db)
     if not user or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="E-mail ou senha inválidos")
     return TokenOut(access_token=create_access_token(user.email))
@@ -294,6 +316,7 @@ def create_magazine(payload: MagazineIn, user: User = Depends(get_current_user),
 
 @router.put("/magazines/{magazine_id}", response_model=MagazineOut)
 def update_magazine(magazine_id: int, payload: MagazineIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    require_admin(user)
     magazine = db.get(Magazine, magazine_id)
     if not magazine or not magazine.is_active:
         raise HTTPException(status_code=404, detail="Revista nao encontrada")
@@ -323,6 +346,7 @@ def update_magazine(magazine_id: int, payload: MagazineIn, user: User = Depends(
 
 @router.delete("/magazines/{magazine_id}")
 def delete_magazine(magazine_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    require_admin(user)
     magazine = db.get(Magazine, magazine_id)
     if not magazine or not magazine.is_active:
         raise HTTPException(status_code=404, detail="Revista nao encontrada")
@@ -331,29 +355,45 @@ def delete_magazine(magazine_id: int, user: User = Depends(get_current_user), db
     return {"ok": True}
 
 
+@router.get("/magazines/{magazine_id}/export.docx")
+def export_magazine_docx(magazine_id: int, channel: str = "crm", user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    channel = validate_channel(channel)
+    magazine = db.get(Magazine, magazine_id)
+    if not magazine:
+        raise HTTPException(status_code=404, detail="Revista nao encontrada")
+    query = db.query(QuickMessage).filter(
+        QuickMessage.is_active.is_(True), QuickMessage.magazine_id == magazine.id, QuickMessage.channel == channel
+    )
+    if not is_admin(user):
+        query = query.filter(
+            (QuickMessage.scope == "company")
+            | (QuickMessage.owner_user_id == user.id)
+            | (QuickMessage.magazine_id.is_not(None))
+        )
+    rows = query.all()
+    category_ids = {row.category_id for row in rows}
+    categories = {row.id: row.name for row in db.query(Category).filter(Category.id.in_(category_ids)).all()} if category_ids else {}
+    content = build_magazine_docx(magazine.name, rows, categories)
+    filename = f"Perguntas e respostas - {magazine.name}.docx"
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"},
+    )
+
+
 @router.get("/messages", response_model=list[MessageOut])
 def list_messages(channel: str = "crm", user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     channel = validate_channel(channel)
     query = db.query(QuickMessage).filter(QuickMessage.is_active.is_(True), QuickMessage.channel == channel)
     if not is_admin(user):
-        query = query.filter((QuickMessage.scope == "company") | (QuickMessage.owner_user_id == user.id))
-    rows = query.all()
-    category_ids = {row.category_id for row in rows}
-    categories = {row.id: row for row in db.query(Category).filter(Category.id.in_(category_ids)).all()} if category_ids else {}
-    favorite_ids = {fav.message_id for fav in db.query(Favorite).filter(Favorite.user_id == user.id).all()}
-    preferences = {
-        pref.message_id: pref
-        for pref in db.query(MessagePreference).filter(MessagePreference.user_id == user.id).all()
-    }
-    output = [
-        MessageOut.model_validate(row, from_attributes=True).model_copy(update={
-            "category": categories.get(row.category_id),
-            "is_favorite": row.id in favorite_ids,
-            "is_pinned": preferences.get(row.id).is_pinned if preferences.get(row.id) else False,
-            "sort_order": preferences.get(row.id).sort_order if preferences.get(row.id) else 0,
-        })
-        for row in rows
-    ]
+        # Mensagens de uma revista ficam para todos que selecionarem a revista.
+        query = query.filter(
+            (QuickMessage.scope == "company")
+            | (QuickMessage.owner_user_id == user.id)
+            | (QuickMessage.magazine_id.is_not(None))
+        )
+    output = serialize_messages(query.all(), user, db)
     return sorted(output, key=lambda item: (not item.is_pinned, item.sort_order, item.title.lower()))
 
 
@@ -366,6 +406,7 @@ def create_message(payload: MessageIn, channel: str = "crm", user: User = Depend
         title=payload.title,
         content=payload.content,
         category_id=payload.category_id,
+        magazine_id=resolve_magazine_id(payload, db),
         scope=payload.scope,
         owner_user_id=None if payload.scope == "company" else user.id,
         channel=channel,
@@ -373,7 +414,7 @@ def create_message(payload: MessageIn, channel: str = "crm", user: User = Depend
     db.add(message)
     db.commit()
     db.refresh(message)
-    return message
+    return serialize_messages([message], user, db)[0]
 
 
 @router.post("/messages/bulk", response_model=list[MessageOut])
@@ -387,6 +428,7 @@ def create_messages_bulk(payload: MessageBulkIn, channel: str = "crm", user: Use
             title=item.title,
             content=item.content,
             category_id=item.category_id,
+            magazine_id=resolve_magazine_id(item, db),
             scope=item.scope,
             owner_user_id=None if item.scope == "company" else user.id,
             channel=channel,
@@ -397,7 +439,7 @@ def create_messages_bulk(payload: MessageBulkIn, channel: str = "crm", user: Use
     db.commit()
     for message in created:
         db.refresh(message)
-    return created
+    return serialize_messages(created, user, db)
 
 
 @router.put("/messages/{message_id}", response_model=MessageOut)
@@ -411,11 +453,12 @@ def update_message(message_id: int, payload: MessageIn, channel: str = "crm", us
     message.title = payload.title
     message.content = payload.content
     message.category_id = payload.category_id
+    message.magazine_id = resolve_magazine_id(payload, db, current=message.magazine_id)
     message.scope = payload.scope
     message.owner_user_id = None if payload.scope == "company" else (message.owner_user_id if is_admin(user) and message.owner_user_id else user.id)
     db.commit()
     db.refresh(message)
-    return message
+    return serialize_messages([message], user, db)[0]
 
 
 @router.delete("/messages/{message_id}")
@@ -427,6 +470,18 @@ def delete_message(message_id: int, channel: str = "crm", user: User = Depends(g
     message.is_active = False
     db.commit()
     return {"ok": True}
+
+
+@router.post("/messages/{message_id}/restore", response_model=MessageOut)
+def restore_message(message_id: int, channel: str = "crm", user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    channel = validate_channel(channel)
+    message = db.get(QuickMessage, message_id)
+    if not message or message.is_active or message.channel != channel or not can_manage_message(message, user):
+        raise HTTPException(status_code=404, detail="Mensagem não encontrada")
+    message.is_active = True
+    db.commit()
+    db.refresh(message)
+    return serialize_messages([message], user, db)[0]
 
 
 @router.post("/messages/{message_id}/favorite")

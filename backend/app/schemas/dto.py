@@ -82,6 +82,7 @@ class MessageIn(BaseModel):
     content: str = Field(min_length=1)
     category_id: int
     scope: str = "user"
+    magazine_id: int | None = None
 
 
 class MessageBulkIn(BaseModel):
@@ -91,9 +92,14 @@ class MessageBulkIn(BaseModel):
 class MessageOut(MessageIn):
     id: int
     category: CategoryOut | None = None
+    magazine: MagazineOut | None = None
     is_favorite: bool = False
     is_pinned: bool = False
     sort_order: int = 0
+    can_edit: bool = False
+    owner_name: str | None = None
+    my_use_count: int = 0
+    my_last_used_at: datetime | None = None
 
     class Config:
         from_attributes = True

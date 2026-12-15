@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     setup_token: str | None = None
     bootstrap_admin_email: str = "admin@futurecrm.com"
     bootstrap_admin_name: str = "Admin Future"
-    bootstrap_admin_password: str | None = "123456"
+    # Sem senha padrão: só cria o admin inicial se BOOTSTRAP_ADMIN_PASSWORD (ou SETUP_TOKEN) estiver definido.
+    bootstrap_admin_password: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

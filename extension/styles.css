@@ -1,80 +1,209 @@
-#future-crm-btn{position:fixed;right:18px;bottom:18px;z-index:2147483647;border:0;border-radius:999px;padding:10px 15px;background:#073f2c;color:#fff;font:800 13px Arial,sans-serif;box-shadow:0 12px 26px rgba(15,23,42,.24);cursor:grab;touch-action:none;user-select:none}
-#future-crm-btn.fca-dragging{cursor:grabbing}
-#future-crm-panel{position:fixed;top:82px;right:18px;width:372px;max-width:calc(100vw - 24px);max-height:82vh;z-index:2147483647;background:#fff;border-radius:10px;box-shadow:0 22px 54px rgba(15,23,42,.24);overflow:hidden;font-family:Arial,sans-serif;border:1px solid #dce5e0;color:#111827}
-.fca-head{background:#06412c;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
-.fca-brand{font-size:14px;font-weight:900;line-height:1.1}
-.fca-head-sub{font-size:11px;color:#c7ebdc;margin-top:2px;font-weight:700}
-.fca-head-sub:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#22c55e;margin-right:5px;vertical-align:1px}
-.fca-body{padding:14px;overflow:auto;max-height:calc(82vh - 58px);background:#fff}
-.fca-login-title,.fca-form-title{font-weight:900;font-size:15px;margin:0;color:#111827}
-.fca-form-head{display:flex;align-items:center;justify-content:space-between;background:#f8faf9;border:1px solid #e5ece8;border-radius:10px;padding:11px;margin-bottom:12px}
-.fca-userbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fbfcfb;border:1px solid #e2e8e4;border-radius:10px;padding:10px;margin-bottom:12px}
-.fca-user-row{display:flex;align-items:center;gap:9px;min-width:0}
-.fca-avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:#06412c;color:#fff;font-size:11px;font-weight:900;flex:0 0 auto}
-.fca-user-name{font-weight:900;font-size:12px;color:#111827;line-height:1.2}
-.fca-user-meta{font-size:11px;color:#64746d;margin-top:2px;line-height:1.25}
-.fca-label{display:block;margin:10px 0 5px;font-size:10px;font-weight:900;color:#53635c;text-transform:uppercase;letter-spacing:.03em}
-.fca-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 5px}
-.fca-label-row .fca-label{margin:0}
-.fca-magazine-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.fca-input,.fca-area,.fca-select{width:100%;box-sizing:border-box;border:1px solid #d6dfda;border-radius:8px;padding:10px 11px;margin:0 0 9px;background:#fff;color:#111827;font:13px Arial,sans-serif;outline:none}
-.fca-input:focus,.fca-area:focus,.fca-select:focus{border-color:#0b6b48;box-shadow:0 0 0 3px rgba(11,107,72,.12)}
-.fca-context-select{font-weight:800}
-.fca-add-magazine{border:1px solid #bdd3c9;border-radius:999px;background:#f7fbf9;color:#06412c;font:900 10px Arial,sans-serif;padding:4px 8px;margin:0;cursor:pointer;white-space:nowrap}
-.fca-add-magazine:hover{background:#eef8f3;border-color:#0b6b48}
-.fca-mini-link{border:0;background:transparent;color:#65756e;font:900 10px Arial,sans-serif;padding:3px 2px;margin:0;cursor:pointer;white-space:nowrap}
-.fca-mini-link:hover{color:#06412c;text-decoration:underline;filter:none}
-.fca-mini-link.danger{color:#9b4a4a}
-.fca-mini-link.danger:hover{color:#b4232a}
-.fca-search-wrap{position:relative}
-.fca-search-wrap span{position:absolute;left:11px;top:10px;color:#718179;font-weight:900;z-index:1}
-.fca-search{padding-left:30px}
-.fca-area{min-height:118px;resize:vertical;line-height:1.45}
-.fca-bulk-list{display:grid;gap:10px;margin:10px 0}
-.fca-bulk-row{border:1px solid #e1e8e4;border-radius:9px;background:#fbfcfb;padding:10px}
-.fca-bulk-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:#42534b;font:900 11px Arial,sans-serif}
-.fca-bulk-area{min-height:86px}
-.fca-bulk-footer{margin-top:10px}
-.fca-row,.fca-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.fca-filters-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:2px}
-.fca-toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:4px 0 8px}
-.fca-count{font-size:11px;font-weight:800;color:#5b6b64;margin:5px 0 9px}
-.fca-card{border:1px solid #e1e8e4;border-radius:10px;padding:12px;margin:9px 0;background:#fff;box-shadow:0 5px 16px rgba(15,23,42,.07);position:relative;min-height:142px}
-.fca-card.pinned{border-color:#d8b347;background:#fffdf5}
+/* Future CRM - respostas rápidas dentro do GHL */
+
+/* Botão flutuante */
+#future-crm-btn{position:fixed;right:18px;bottom:18px;z-index:2147483646;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px 10px 12px;background:linear-gradient(135deg,#0b6b48,#04331f);color:#fff;font:700 13px/1 "Segoe UI",Arial,sans-serif;box-shadow:0 10px 26px rgba(4,51,31,.38);cursor:grab;touch-action:none;user-select:none;transition:transform .15s,box-shadow .15s}
+#future-crm-btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(4,51,31,.42)}
+#future-crm-btn.fca-dragging{cursor:grabbing;transform:none}
+#future-crm-btn .fca-ico{width:16px;height:16px;fill:#ffd65a;stroke:#ffd65a}
+
+/* Janela */
+#future-crm-panel{position:fixed;top:12px;right:12px;bottom:66px;width:460px;max-width:calc(100vw - 24px);z-index:2147483647;display:flex;flex-direction:column;background:#f3f6f4;border-radius:18px;box-shadow:0 28px 70px rgba(4,30,19,.32),0 0 0 1px rgba(4,51,31,.10);overflow:hidden;font:13px/1.4 "Segoe UI",system-ui,Arial,sans-serif;color:#13221b;transition:width .18s ease}
+#future-crm-panel.fca-wide{width:760px}
+#future-crm-panel *,#fca-slash *{box-sizing:border-box;font-family:inherit;letter-spacing:normal}
+#future-crm-panel button{font-family:inherit;margin:0}
+#future-crm-panel .fca-ico,#fca-slash .fca-ico{width:16px;height:16px;flex:0 0 auto;display:inline-block;vertical-align:middle}
+
+/* Cabeçalho */
+.fca-head{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 16px 18px 18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,rgba(74,222,128,.35) 0%,rgba(74,222,128,0) 45%),radial-gradient(80% 120% at 85% 120%,rgba(16,185,129,.35) 0%,rgba(16,185,129,0) 60%),linear-gradient(135deg,#04331f 0%,#065237 55%,#0a6b47 100%);overflow:hidden}
+.fca-head:after{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:140px;border-radius:50%;border:1px solid rgba(255,255,255,.10);transform:rotate(-12deg);pointer-events:none}
+.fca-head-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.fca-logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#0d8a57);box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+#future-crm-panel .fca-logo .fca-ico{width:22px;height:22px;fill:#fff;stroke:#fff}
+.fca-brand{font-size:19px;font-weight:800;line-height:1.1}
+.fca-head-sub{font-size:13px;color:#c6ecd9;margin-top:2px}
+.fca-head-actions{display:flex;align-items:center;gap:2px;position:relative;z-index:1}
+.fca-head-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#dff5ea;cursor:pointer}
+.fca-head-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.fca-head-btn.on{color:#fff;background:rgba(255,255,255,.16)}
+#future-crm-panel .fca-head-btn .fca-ico{width:18px;height:18px}
+.fca-avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-right:4px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:800;border:1px solid rgba(255,255,255,.25)}
+
+/* Corpo e rodapé */
+.fca-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 16px 8px}
+.fca-foot{flex:0 0 auto;display:flex;gap:8px;padding:12px 16px 14px;background:#fff;border-top:1px solid #e1e9e4}
+.fca-foot:empty{display:none}
+.fca-foot .fca-btn{flex:1 1 0;padding:12px 10px;font-size:14px}
+.fca-foot .fca-btn:first-child{flex:1.25 1 0}
+
+/* Revista em atendimento */
+.fca-section-label{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:14px;font-weight:700;color:#13221b}
+.fca-section-label>.fca-ico{color:#0a6b47}
+.fca-auto{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 8px;border-radius:999px;background:#e3f3ea;color:#0a6b47;font-size:11px;font-weight:700}
+#future-crm-panel .fca-auto .fca-ico{width:12px;height:12px}
+.fca-dropdown{position:relative;margin-bottom:12px}
+.fca-select-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid #cfdcd5;border-radius:12px;background:#fff;color:#13221b;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(4,51,31,.05);transition:border-color .15s,box-shadow .15s}
+.fca-select-btn:hover,.fca-select-btn.open{border-color:#0a6b47;box-shadow:0 0 0 3px rgba(10,107,71,.12)}
+.fca-select-btn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fca-select-btn>.fca-ico:first-child{color:#0a6b47}
+.fca-select-btn.open .fca-chev{transform:rotate(180deg)}
+.fca-dropdown-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:#fff;border:1px solid #dbe5df;border-radius:14px;box-shadow:0 18px 40px rgba(4,30,19,.18);padding:8px}
+.fca-dropdown-search{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid #dbe5df;border-radius:10px;color:#6b7d74}
+.fca-dropdown-search input{flex:1;border:0;outline:0;background:transparent;font-size:13.5px;color:#13221b;padding:0}
+.fca-dropdown-list{max-height:240px;overflow:auto}
+.fca-dropdown-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#1d3128;font-size:13.5px;text-align:left;cursor:pointer}
+.fca-dropdown-item:hover{background:#f1f6f3}
+.fca-dropdown-item.active{background:#e8f5ee;color:#064e34;font-weight:700}
+.fca-dropdown-item span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fca-dropdown-item>.fca-ico:first-child{color:#0a6b47}
+.fca-dropdown-item.danger,.fca-dropdown-item.danger>.fca-ico:first-child{color:#b4232a}
+.fca-check{color:#0a6b47}
+.fca-dropdown-empty{padding:12px;color:#6b7d74;text-align:center}
+.fca-dropdown-foot{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid #edf2ef}
+
+/* Cartões de resumo */
+.fca-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.fca-tile{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e1e9e4;border-radius:14px;background:#fff;color:#13221b;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(4,51,31,.04);transition:border-color .15s,transform .15s,box-shadow .15s}
+.fca-tile:hover{border-color:#bcd6c8;transform:translateY(-1px);box-shadow:0 6px 16px rgba(4,51,31,.08)}
+.fca-tile.disabled{opacity:.55}
+.fca-tile strong{display:block;font-size:18px;font-weight:800;line-height:1.1}
+.fca-tile small{display:block;font-size:11.5px;color:#64766d;white-space:nowrap}
+.fca-tile-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;flex:0 0 auto}
+#future-crm-panel .fca-tile-ico .fca-ico{width:18px;height:18px}
+.fca-tile-ico.green{background:#e3f3ea;color:#0a6b47}
+.fca-tile-ico.amber{background:#fff3d6;color:#c58a00}
+.fca-tile-ico.blue{background:#e6eefc;color:#1e4fa8}
+
+/* Busca */
+.fca-search-wrap{position:relative;margin-bottom:12px}
+.fca-search-wrap>.fca-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#6b7d74;pointer-events:none}
+#future-crm-panel .fca-search{padding:12px 64px 12px 40px;border-radius:12px;font-size:14px}
+.fca-search-wrap kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:2px 7px;border:1px solid #d3ddd8;border-bottom-width:2px;border-radius:6px;background:#f6f9f7;color:#4c5f56;font:600 11px "Segoe UI",Arial,sans-serif}
+
+/* Abas */
+.fca-tabs{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.fca-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#33463d;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fca-tab:hover{background:#e8efeb}
+.fca-tab span{color:#64766d;font-weight:600}
+.fca-tab.active{background:#0a6b47;color:#fff;box-shadow:0 4px 12px rgba(10,107,71,.25)}
+.fca-tab.active span{color:#c6ecd9}
+.fca-popover-wrap{position:relative;margin-left:auto}
+.fca-card-icons .fca-popover-wrap{margin-left:0}
+.fca-filter-btn{padding:8px 10px;border-color:#dbe5df;background:#fff}
+.fca-filter-btn.has-filter{border-color:#0a6b47;color:#0a6b47;background:#e8f5ee}
+.fca-popover{position:absolute;right:0;top:calc(100% + 6px);z-index:6;min-width:210px;max-height:300px;overflow:auto;background:#fff;border:1px solid #dbe5df;border-radius:12px;box-shadow:0 18px 40px rgba(4,30,19,.18);padding:6px}
+.fca-popover-title{padding:6px 10px 4px;font-size:11px;font-weight:700;color:#64766d;text-transform:uppercase;letter-spacing:.04em}
+.fca-chip-row{margin:-4px 0 10px}
+.fca-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:#e8f5ee;color:#064e34;font-size:12px;font-weight:700}
+.fca-chip button{border:0;background:transparent;color:#064e34;font-size:15px;line-height:1;cursor:pointer;padding:0 4px}
+.fca-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+
+/* Lista de respostas */
+.fca-list{display:grid;gap:10px}
+#future-crm-panel.fca-wide .fca-list{grid-template-columns:1fr 1fr;align-items:start}
+.fca-card{position:relative;padding:12px 14px;border:1px solid #e1e9e4;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(4,51,31,.05);transition:border-color .15s,box-shadow .15s}
+.fca-card:hover{border-color:#c9dcd1;box-shadow:0 8px 20px rgba(4,51,31,.08)}
+.fca-card.pinned{border-color:#e9cf7a;background:linear-gradient(#fffdf5,#fff)}
 .fca-card[draggable="true"]{cursor:grab}
-.fca-card.dragging{opacity:.62}
-.fca-card.drag-over{border-color:#0b6b48;box-shadow:0 0 0 3px rgba(11,107,72,.12)}
-.fca-card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.fca-title{font-weight:900;margin-bottom:5px;color:#111827;line-height:1.25;font-size:13px}
-.fca-preview{font-size:12px;line-height:1.45;color:#3f4f48;margin:10px 0 11px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.fca-card-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.fca-small{display:inline-block;font-size:9px;color:#5f7068;text-transform:uppercase;font-weight:900;background:#f2f6f4;border-radius:5px;padding:3px 6px}
-.fca-pin-badge{display:inline-block;font-size:9px;color:#7a5400;text-transform:uppercase;font-weight:900;background:#fff2bd;border-radius:5px;padding:3px 6px}
-.fca-order-actions{position:absolute;right:12px;bottom:80px;width:62px;margin:0}
-.fca-order-btn{border:1px solid #d6dfda;border-radius:7px;background:#f8faf9;color:#30423a;cursor:pointer;font:900 10px Arial,sans-serif;padding:7px 6px;width:62px}
-.fca-order-btn:hover{border-color:#0b6b48;background:#eef8f3;filter:none}
-.fca-order-btn.active{border-color:#d8b347;background:#fff2bd;color:#7a5400}
-.fca-order-btn:disabled{cursor:not-allowed;opacity:.48}
-.fca-order-btn:disabled:hover{border-color:#d6dfda;background:#f8faf9}
-.fca-btn,.fca-icon-btn,.fca-star,.fca-link-btn{border:0;border-radius:8px;padding:8px 10px;background:#06412c;color:#fff;cursor:pointer;font-weight:900;font-size:12px}
-.fca-btn:hover,.fca-icon-btn:hover,.fca-star:hover,.fca-link-btn:hover{filter:brightness(1.06)}
-.fca-btn.secondary{background:#eef3f0;color:#123126}
-.fca-btn.danger{background:#dc2f36;color:#fff}
-.fca-card .fca-actions{display:block;margin-right:74px}
-.fca-card .fca-actions [data-insert]{width:100%}
-.fca-card .fca-actions [data-edit],.fca-card .fca-actions [data-del]{position:absolute;right:12px;width:62px;padding:7px 6px;font-size:10px}
-.fca-card .fca-actions [data-edit]{bottom:46px}
-.fca-card .fca-actions [data-del]{bottom:12px}
-.fca-insert{width:100%}
-.fca-square{width:34px;height:34px;padding:0}
-.fca-full{width:100%;margin-top:4px}
-.fca-link-btn{background:#fff;color:#42534b;border:1px solid #e1e8e4}
-.fca-icon-btn{width:30px;height:30px;padding:0;background:rgba(255,255,255,.14);font-size:20px;line-height:1}
-.fca-star{width:32px;height:32px;padding:0;background:#f3f6f4;color:#9aa7a0;font-size:16px;flex:0 0 auto}
-.fca-star.active{background:#fff4ce;color:#e3aa20}
-.fca-alert{border-radius:8px;padding:10px 11px;margin-bottom:11px;font-size:12px;font-weight:800;line-height:1.35}
-.fca-alert.error{background:#fff0f0;color:#842029;border:1px solid #efb8bd}
-.fca-alert.success{background:#ebf8f1;color:#14532d;border:1px solid #b8e2c8}
-.fca-empty{padding:22px 8px;color:#68766f;text-align:center;font-size:13px;background:#fff;border:1px dashed #d1dad5;border-radius:10px}
+.fca-card.dragging{opacity:.5}
+.fca-card.drag-over{border-color:#0a6b47;box-shadow:0 0 0 3px rgba(10,107,71,.15)}
+.fca-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fca-card-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.fca-card-icons{display:flex;align-items:center;gap:2px;margin:-4px -6px 0 0}
+.fca-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+#future-crm-panel .fca-tag .fca-ico{width:12px;height:12px}
+.fca-tag.plain{background:#eef3f0;color:#4c5f56;text-transform:none;letter-spacing:0;font-weight:700}
+.fca-tag.pin{background:#fff0c2;color:#7a5400;text-transform:none;letter-spacing:0}
+.fca-tag.green{background:#e3f3ea;color:#0a6b47}
+.fca-tag.blue{background:#e6eefc;color:#1e4fa8}
+.fca-tag.amber{background:#fff3d6;color:#8a5a00}
+.fca-tag.purple{background:#f0e9fd;color:#6b3fb3}
+.fca-tag.teal{background:#e0f5f4;color:#0f6e6a}
+.fca-tag.rose{background:#fde9ee;color:#a8324f}
+.fca-dot.green{background:#0a6b47}.fca-dot.blue{background:#1e4fa8}.fca-dot.amber{background:#d49a00}.fca-dot.purple{background:#6b3fb3}.fca-dot.teal{background:#0f6e6a}.fca-dot.rose{background:#a8324f}
+.fca-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#8a9a92;cursor:pointer}
+.fca-icon-btn:hover{background:#f1f6f3;color:#33463d}
+#future-crm-panel .fca-icon-btn .fca-ico{width:19px;height:19px}
+.fca-icon-btn.fav{color:#f0b100}
+.fca-icon-btn.fav .fca-ico{fill:#f5b800}
+.fca-title{margin:8px 0 4px;font-size:15px;font-weight:800;line-height:1.3;color:#13221b}
+.fca-preview{font-size:13px;line-height:1.5;color:#46594f;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;border-radius:6px}
+.fca-preview:hover{color:#2b3c34}
+.fca-preview.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
+.fca-meta{margin-top:6px;font-size:11.5px;color:#7a8a82}
+.fca-card-actions{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin-top:12px}
+.fca-card-actions .fca-btn{padding:9px 8px;font-size:13.5px}
+.fca-card-actions .fca-insert:nth-last-child(2):first-child{grid-column:span 2}
+
+/* Botões */
+.fca-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;padding:10px 14px;background:#0a6b47;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;white-space:nowrap}
+.fca-btn:hover{background:#085a3c;box-shadow:0 4px 12px rgba(10,107,71,.22)}
+.fca-btn:disabled{opacity:.6;cursor:default}
+.fca-btn.secondary{background:#fff;color:#1d3128;border-color:#d3ddd8;box-shadow:none}
+.fca-btn.secondary:hover{background:#f1f6f3;border-color:#bcd0c5}
+.fca-btn.spinning .fca-ico{animation:fca-spin .9s linear infinite}
+@keyframes fca-spin{to{transform:rotate(360deg)}}
+.fca-full{width:100%;margin-top:12px}
+.fca-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#0a6b47;font-size:12.5px;font-weight:700;padding:6px 8px;border-radius:8px;cursor:pointer}
+.fca-link:hover{background:#eef5f1}
+.fca-link.danger{color:#b4232a}
+.fca-link.danger:hover{background:#fdeeee}
+#future-crm-panel .fca-link .fca-ico{width:14px;height:14px}
+
+/* Campos e formulários */
+.fca-input{display:block;width:100%;border:1px solid #d3ddd8;border-radius:10px;padding:10px 12px;margin:0;background:#fff;color:#13221b;font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+.fca-input:focus{border-color:#0a6b47;box-shadow:0 0 0 3px rgba(10,107,71,.14)}
+.fca-area{min-height:150px;resize:vertical;line-height:1.5}
+.fca-label{display:block;margin:14px 0 6px;font-size:12.5px;font-weight:700;color:#33463d}
+.fca-label:first-child{margin-top:0}
+.fca-label-help{font-weight:500;color:#7a8a82;margin-left:4px}
+.fca-form-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.fca-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:36px;height:36px;border:1px solid #d3ddd8;border-radius:10px;background:#fff;color:#1d3128;cursor:pointer}
+.fca-back:hover{background:#f1f6f3}
+.fca-form-title,.fca-login-title{font-size:17px;font-weight:800;line-height:1.2;color:#13221b}
+.fca-hint{font-size:12.5px;color:#64766d;margin-top:3px;line-height:1.4}
+.fca-form-card{padding:16px}
+.fca-form-card:hover{box-shadow:0 1px 3px rgba(4,51,31,.05);border-color:#e1e9e4}
+.fca-vars{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:#64766d}
+.fca-var{border:1px solid #cfe3d8;border-radius:6px;background:#f2f8f5;color:#064e34;font:600 11.5px Consolas,monospace;padding:2px 6px;cursor:pointer}
+.fca-var:hover{background:#e3f3ea}
+.fca-missing{margin-left:6px;padding:1px 6px;border-radius:5px;background:#fff3d6;color:#8a5a00;font-size:11px;font-weight:700}
+.fca-final{padding:12px;border:1px dashed #c8d8cf;border-radius:10px;background:#f8fbf9;font-size:13px;line-height:1.5;color:#1d3128;max-height:220px;overflow:auto}
+.fca-bulk-list{display:grid;gap:10px;margin:12px 0 0}
+.fca-bulk-row{display:grid;gap:8px;padding:12px;border:1px solid #e1e9e4;border-radius:14px;background:#fff}
+.fca-bulk-row-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:#33463d}
+.fca-bulk-area{min-height:90px}
+.fca-login{display:grid;padding:22px 18px;border:1px solid #e1e9e4;border-radius:16px;background:#fff;text-align:left}
+.fca-login-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:12px;border-radius:50%;background:#e3f3ea;color:#0a6b47}
+#future-crm-panel .fca-login-ico .fca-ico{width:22px;height:22px}
+.fca-login .fca-full{margin-top:18px;padding:12px}
+
+/* Avisos */
+.fca-alert{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.35}
+.fca-alert span{flex:1}
+.fca-alert.success{background:#e6f6ed;color:#14532d;border:1px solid #bfe3cd}
+.fca-alert.info{background:#eef4fb;color:#1e3a6b;border:1px solid #cddcf2}
+.fca-alert.error{background:#fff0f0;color:#842029;border:1px solid #f1c0c4}
+.fca-alert-action{border:0;border-radius:8px;padding:5px 10px;background:#0a6b47;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.fca-alert-close{border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.fca-empty{display:grid;justify-items:center;gap:8px;padding:28px 18px;border:1px dashed #cfdbd4;border-radius:14px;background:#fff;color:#64766d;text-align:center;font-size:13px}
+#future-crm-panel .fca-empty .fca-ico{width:22px;height:22px;color:#9aaba2}
+.fca-shortcut-hint{margin:14px 2px 6px;font-size:12px;color:#7a8a82;text-align:center}
+.fca-shortcut-hint b{display:inline-block;min-width:16px;padding:0 4px;border:1px solid #d3ddd8;border-radius:5px;background:#fff;color:#33463d}
 .fca-hidden{display:none!important}
-@media (max-width:520px){#future-crm-panel{top:70px;right:12px;width:calc(100vw - 24px)}#future-crm-btn{right:12px;bottom:12px}}
+
+/* Lista do atalho "/" no campo do chat */
+#fca-slash{position:fixed;z-index:2147483647;max-height:340px;overflow:auto;background:#fff;border:1px solid #d6e2dc;border-radius:14px;box-shadow:0 18px 44px rgba(4,30,19,.22);padding:6px;font:13px/1.4 "Segoe UI",system-ui,Arial,sans-serif;color:#13221b}
+.fca-slash-head{display:flex;align-items:center;gap:6px;padding:6px 8px 8px;font-size:12px;font-weight:700;color:#0a6b47;border-bottom:1px solid #edf2ef;margin-bottom:4px}
+#fca-slash .fca-slash-head .fca-ico{width:14px;height:14px;fill:#0a6b47}
+.fca-slash-head span{margin-left:auto;font-weight:500;color:#8a9a92;font-size:11px}
+.fca-slash-item{display:grid;gap:2px;padding:8px 10px;border-radius:9px;cursor:pointer}
+.fca-slash-item strong{font-size:13.5px}
+.fca-slash-item span{font-size:12px;color:#64766d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fca-slash-item:hover,.fca-slash-item.active{background:#e8f5ee}
+.fca-slash-empty{padding:12px;color:#64766d}
+
+@media (max-width:560px){
+  #future-crm-panel,#future-crm-panel.fca-wide{top:8px;right:8px;bottom:60px;width:calc(100vw - 16px)}
+  #future-crm-panel.fca-wide .fca-list{grid-template-columns:1fr}
+  .fca-tiles{grid-template-columns:1fr 1fr}
+}

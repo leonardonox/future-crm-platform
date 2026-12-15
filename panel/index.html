@@ -7,142 +7,181 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="shell">
-    <section class="topbar">
-      <div>
-        <h1>Future CRM Admin</h1>
-        <p id="sessionText">Gerencie usuários, categorias e respostas da empresa.</p>
-      </div>
-      <button id="logoutBtn" class="ghost hidden" type="button">Sair</button>
-    </section>
+  <!-- Login -->
+  <section id="loginView" class="login">
+    <form id="loginForm" class="login-card">
+      <div class="brand big"><span class="logo">⚡</span><div><strong>Future CRM</strong><span>Painel administrativo</span></div></div>
+      <h1>Entrar</h1>
+      <p class="muted">Acesso só para administradores.</p>
+      <label for="email">E-mail</label>
+      <input id="email" autocomplete="username" placeholder="voce@futurepublishersgroup.com">
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+      <button id="loginBtn" class="primary full" type="submit">Entrar</button>
+      <details class="advanced">
+        <summary>Configuração avançada</summary>
+        <label for="apiBase">Endereço da API</label>
+        <input id="apiBase" placeholder="https://api.suaempresa.com/api">
+      </details>
+      <div id="loginError" class="notice error hidden"></div>
+    </form>
+  </section>
 
-    <section id="loginView" class="login">
-      <div class="card">
-        <h2>Acesso administrativo</h2>
-        <label>API</label>
-        <input id="apiBase" value="https://future-crm-api-mensagensrapidas.onrender.com/api" placeholder="https://api.suaempresa.com/api">
-        <label>E-mail</label>
-        <input id="email" autocomplete="username" placeholder="admin@empresa.com">
-        <label>Senha</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Senha">
-        <button id="loginBtn" type="button">Entrar</button>
-        <p class="muted">Admin inicial: admin@futurecrm.com / 123456</p>
-      </div>
-    </section>
-
-    <section id="appView" class="hidden">
-      <div id="notice" class="notice hidden"></div>
-      <nav class="tabs">
-        <button class="tab active" data-tab="messages" type="button">Respostas</button>
-        <button class="tab" data-tab="categories" type="button">Categorias</button>
-        <button class="tab" data-tab="users" type="button">Usuários</button>
-        <button class="tab" data-tab="password" type="button">Minha senha</button>
-        <button class="tab" data-tab="usage" type="button">Uso</button>
+  <!-- Aplicação -->
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">⚡</span><div><strong>Future CRM</strong><span>Painel administrativo</span></div></div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="messages" type="button"><span class="ico">💬</span>Respostas<span class="badge" id="countMessages"></span></button>
+        <button class="nav-item" data-tab="users" type="button"><span class="ico">👥</span>Usuários<span class="badge" id="countUsers"></span></button>
+        <button class="nav-item" data-tab="categories" type="button"><span class="ico">🏷️</span>Categorias<span class="badge" id="countCategories"></span></button>
+        <button class="nav-item" data-tab="usage" type="button"><span class="ico">📈</span>Uso</button>
+        <button class="nav-item" data-tab="password" type="button"><span class="ico">🔒</span>Minha senha</button>
       </nav>
+      <div class="me">
+        <span class="avatar" id="meAvatar"></span>
+        <div class="me-text"><strong id="meName"></strong><span id="meEmail"></span></div>
+        <button id="logoutBtn" class="link" type="button">Sair</button>
+      </div>
+    </aside>
 
+    <main class="content">
+      <div id="notice" class="notice hidden"></div>
+
+      <!-- Respostas -->
       <section id="messages" class="tab-panel">
-        <div class="grid">
-          <form id="messageForm" class="card form">
-            <h2>Resposta</h2>
-            <input type="hidden" id="messageId">
-            <label>Título</label>
-            <input id="messageTitle" required>
-            <label>Categoria</label>
-            <select id="messageCategory" required></select>
-            <label>Visibilidade</label>
-            <select id="messageScope">
-              <option value="company">Empresa</option>
-              <option value="user">Pessoal</option>
-            </select>
-            <label>Mensagem</label>
-            <textarea id="messageContent" rows="8" required></textarea>
-            <div class="actions">
-              <button type="submit">Salvar</button>
-              <button class="ghost" id="clearMessage" type="button">Limpar</button>
-            </div>
-          </form>
-          <div class="card">
-            <div class="section-head">
-              <h2>Respostas cadastradas</h2>
-              <input id="messageSearch" placeholder="Buscar">
+        <header class="page-head">
+          <div><h1>Respostas</h1><p class="muted">Textos prontos que a equipe insere no chat do GHL pela extensão.</p></div>
+          <button class="primary" type="button" data-open="messageForm">+ Nova resposta</button>
+        </header>
+        <div class="layout">
+          <div class="panel">
+            <div class="toolbar">
+              <input id="messageSearch" class="search" placeholder="Buscar por título ou texto">
+              <select id="messageMagazineFilter"></select>
             </div>
             <div id="messageList" class="list"></div>
           </div>
-        </div>
-      </section>
-
-      <section id="categories" class="tab-panel hidden">
-        <div class="grid">
-          <form id="categoryForm" class="card form">
-            <h2>Categoria</h2>
-            <label>Nome</label>
-            <input id="categoryName" required>
-            <label>Ícone</label>
-            <input id="categoryIcon" value="💬">
-            <label>Visibilidade</label>
-            <select id="categoryScope">
-              <option value="company">Empresa</option>
-              <option value="user">Pessoal</option>
+          <form id="messageForm" class="panel form side-form hidden">
+            <div class="form-head"><h2 id="messageFormTitle">Nova resposta</h2><button class="icon" type="button" data-close="messageForm" title="Fechar">×</button></div>
+            <input type="hidden" id="messageId">
+            <label for="messageMagazine">Revista</label>
+            <select id="messageMagazine"></select>
+            <p class="help">Quem selecionar essa revista na extensão vê a resposta.</p>
+            <label for="messageTitle">Título</label>
+            <input id="messageTitle" required placeholder="Ex: Solicitar ORCID">
+            <label for="messageCategory">Categoria</label>
+            <select id="messageCategory" required></select>
+            <label for="messageScope">Quem pode editar</label>
+            <select id="messageScope">
+              <option value="company">Só administradores (resposta oficial)</option>
+              <option value="user">Quem criou e os administradores</option>
             </select>
-            <button type="submit">Criar categoria</button>
-          </form>
-          <div class="card">
-            <h2>Categorias</h2>
-            <div id="categoryList" class="list"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="users" class="tab-panel hidden">
-        <div class="grid">
-          <form id="userForm" class="card form">
-            <h2>Usuário</h2>
-            <input type="hidden" id="userId">
-            <label>Nome</label>
-            <input id="userName" required>
-            <label>E-mail</label>
-            <input id="userEmail" type="email" required>
-            <label>Senha</label>
-            <input id="userPassword" type="password" placeholder="Obrigatória ao criar">
-            <label>Perfil</label>
-            <select id="userRole">
-              <option value="agent">Atendente</option>
-              <option value="admin">Admin</option>
-            </select>
-            <label class="check"><input id="userActive" type="checkbox" checked> Ativo</label>
+            <label for="messageContent">Texto da resposta</label>
+            <textarea id="messageContent" rows="9" required placeholder="Texto que vai para o chat"></textarea>
+            <p class="help">Pode usar {{nome}}, {{revista}}, {{email}} e {{telefone}}.</p>
             <div class="actions">
-              <button type="submit">Salvar</button>
-              <button class="ghost" id="clearUser" type="button">Limpar</button>
+              <button class="primary" type="submit">Salvar resposta</button>
+              <button class="ghost" type="button" data-close="messageForm">Cancelar</button>
             </div>
           </form>
-          <div class="card">
-            <h2>Usuários</h2>
+        </div>
+      </section>
+
+      <!-- Usuários -->
+      <section id="users" class="tab-panel hidden">
+        <header class="page-head">
+          <div><h1>Usuários</h1><p class="muted">Quem pode entrar na extensão e no painel.</p></div>
+          <button class="primary" type="button" data-open="userForm">+ Novo usuário</button>
+        </header>
+        <div class="layout">
+          <div class="panel">
+            <div class="toolbar">
+              <input id="userSearch" class="search" placeholder="Buscar por nome ou e-mail">
+              <select id="userStatusFilter">
+                <option value="active">Só ativos</option>
+                <option value="inactive">Só inativos</option>
+                <option value="all">Todos</option>
+              </select>
+            </div>
             <div id="userList" class="list"></div>
           </div>
+          <form id="userForm" class="panel form side-form hidden">
+            <div class="form-head"><h2 id="userFormTitle">Novo usuário</h2><button class="icon" type="button" data-close="userForm" title="Fechar">×</button></div>
+            <input type="hidden" id="userId">
+            <label for="userName">Nome</label>
+            <input id="userName" required>
+            <label for="userEmail">E-mail</label>
+            <input id="userEmail" type="email" required>
+            <label for="userPassword">Senha</label>
+            <input id="userPassword" type="password" placeholder="Obrigatória ao criar" autocomplete="new-password">
+            <label for="userRole">Perfil</label>
+            <select id="userRole">
+              <option value="agent">Atendente: usa as respostas na extensão</option>
+              <option value="admin">Administrador: também entra neste painel</option>
+            </select>
+            <label class="check"><input id="userActive" type="checkbox" checked> Pode entrar (ativo)</label>
+            <div class="actions">
+              <button class="primary" type="submit">Salvar usuário</button>
+              <button class="ghost" type="button" data-close="userForm">Cancelar</button>
+            </div>
+          </form>
         </div>
       </section>
 
+      <!-- Categorias -->
+      <section id="categories" class="tab-panel hidden">
+        <header class="page-head">
+          <div><h1>Categorias</h1><p class="muted">Agrupam as respostas (ex.: Pagamento, Prazos, Boas-vindas).</p></div>
+          <button class="primary" type="button" data-open="categoryForm">+ Nova categoria</button>
+        </header>
+        <div class="layout">
+          <div class="panel"><div id="categoryList" class="list"></div></div>
+          <form id="categoryForm" class="panel form side-form hidden">
+            <div class="form-head"><h2>Nova categoria</h2><button class="icon" type="button" data-close="categoryForm" title="Fechar">×</button></div>
+            <label for="categoryName">Nome</label>
+            <input id="categoryName" required>
+            <label for="categoryIcon">Ícone</label>
+            <input id="categoryIcon" value="💬">
+            <label for="categoryScope">Quem vê</label>
+            <select id="categoryScope">
+              <option value="company">Toda a empresa</option>
+              <option value="user">Só eu</option>
+            </select>
+            <div class="actions">
+              <button class="primary" type="submit">Criar categoria</button>
+              <button class="ghost" type="button" data-close="categoryForm">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Uso -->
       <section id="usage" class="tab-panel hidden">
-        <div class="card">
-          <h2>Últimos usos</h2>
-          <div id="usageList" class="list"></div>
-        </div>
+        <header class="page-head">
+          <div><h1>Uso</h1><p class="muted">As últimas 200 respostas inseridas pela equipe.</p></div>
+        </header>
+        <div id="usageStats" class="stats"></div>
+        <div class="panel"><div id="usageList" class="list"></div></div>
       </section>
 
+      <!-- Senha -->
       <section id="password" class="tab-panel hidden">
-        <form id="passwordForm" class="card form">
-          <h2>Minha senha</h2>
-          <label>Senha atual</label>
+        <header class="page-head">
+          <div><h1>Minha senha</h1><p class="muted">Troque a senha da sua conta.</p></div>
+        </header>
+        <form id="passwordForm" class="panel form narrow">
+          <label for="currentPassword">Senha atual</label>
           <input id="currentPassword" type="password" autocomplete="current-password" required>
-          <label>Nova senha</label>
-          <input id="newPassword" type="password" autocomplete="new-password" required>
-          <label>Confirmar nova senha</label>
-          <input id="confirmPassword" type="password" autocomplete="new-password" required>
-          <button type="submit">Trocar senha</button>
+          <label for="newPassword">Nova senha</label>
+          <input id="newPassword" type="password" autocomplete="new-password" required minlength="6">
+          <label for="confirmPassword">Confirmar nova senha</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" required minlength="6">
+          <div class="actions"><button class="primary" type="submit">Trocar senha</button></div>
         </form>
       </section>
-    </section>
-  </main>
+    </main>
+  </div>
   <script src="./app.js"></script>
 </body>
 </html>

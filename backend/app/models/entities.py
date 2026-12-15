@@ -42,6 +42,8 @@ class QuickMessage(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     scope: Mapped[str] = mapped_column(String(20), default="user")  # user/company
     category_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Revista da mensagem: quando preenchida, todos que selecionarem a revista veem a mensagem.
+    magazine_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
     owner_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     channel: Mapped[str] = mapped_column(String(20), default="crm", nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
